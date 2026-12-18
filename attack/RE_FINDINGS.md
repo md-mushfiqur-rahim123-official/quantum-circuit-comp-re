@@ -1,0 +1,75 @@
+# AREEB BUILDER RE — TRACE FINDINGS (validated)
+
+## Hard facts (all machine-verified)
+1. Classical bit-trace of full angle_k_0.kmb (48,121 ops, all 1219 addresses, vectorized)
+   reproduces the verifier's recovered word table EXACTLY (END == table, zero mismatch).
+   Trace script model: CX/CCX/X classical; HMR = measure+reset(|0>); Z/CZ = phase-only;
+   conditional ops are ONLY Z/CZ (3482 Z + 6829 CZ, zero conditional CX).
+2. Register map: selection = q0..q10 (11 bits, LSB-first), word regs = q11..q45 (5 x 7,
+   little-endian), aux/system = q46..q127. After forward pass: aux+system ALL clean.
+3. CCX census: 244 per circuit. 149 have aux pre-value == exact degree-2 monomial
+   x_i.x_j (raw address bits). 95 "other" ones are in the cleanup tail (ops 9202+,
+   targets = word qubits directly, controls mix aux values like q47=x0.x1).
+4. Aux value REUSE: only 96 distinct aux values across 244 instantiations -> same
+   quadratic term computed, used (CX fanout into words), measured-away (HMR), recomputed.
+   This is init_and/del_and measurement-based uncompute.
+5. The final word table is NOT degree<=2 (nor <=3) in raw bits (GF(2) fit, fitter
+   sanity-verified). Degree rises because aux values get XORed into selection-workspace
+   qubits (e.g. CX q48 q3) and later reused as CCX controls -> degree-3+ terms.
+6. CX gates are FREE in scoring (only toffoli-like + qubits count). Areeb spends
+   37,406 CX to save toffolis.
+
+## Builder recipe (reverse-engineered semantics)
+- XOR-oracle streaming: circuit k transforms word regs from batch k-1 to batch k
+  (delta = batch[k] ^ batch[k-1]); verifier resets word regs between circuits.
+- Payload: ~96 distinct quadratic monomial terms per circuit, instantiated 244 times,
+  each: compute aux = x_i.x_j (CCX) -> CX fanout to word bits -> HMR uncompute.
+- Cleanup tail re-enters word regs via direct CCX (targets = word qubits).
+- Net effect per word bit: XOR of its monomial instantiations (12-27 terms/bit).
+
+## Attack implications
+- If OUR word table is exactly degree<=2-sparse in raw bits (no aux->selection
+  feedback), circuit needs only (#distinct terms) CCX per pass -> potentially
+  ~halve the 3220 toffoli/pass -> big T win.
+- Table co-design: choose factorization whose quantized words have minimal
+  quadratic-ANF support, under err1/err2/Lambda/E_gap gates.
+- CX budget is free -> spend CX to share terms across the 5 word registers.
+
+## Artifacts
+- /tmp/angle_k_0_full.txt            full circuit text (48,172 lines)
+- /tmp/final_state2.npy              final qubit state (128 x 1219 bits)
+- /tmp/ccx_snaps.npy                 word-reg snapshot before each CCX (244 x 35 x 1219)
+- /tmp/ccx_opidx.json                op indices of the 244 CCX
+- /tmp/c0_words.npy                  recovered (1219, 5) table for circuit 0
+- words_sim.npy                      full (1219, 75) areeb word table (matches)
+
+## Trace transition analysis (block-level walk)
+- Per address: mean 134.2 word-state transitions across 244 blocks (min 4, max 162).
+- NOT a row-walking/delta design (natural-order consecutive row diffs = only 1219
+  transitions total vs trace's ~163k). It IS a monomial-sum network:
+  word_bit(a) = XOR of the ~134 monomial instantiations that fire at address a.
+- 149/244 CCX aux values = pure quadratic x_i.x_j; 95 cleanup-tail blocks re-enter
+  words via direct CCX on word qubits with aux-derived controls (degree-3 feedback).
+- 96 distinct aux values across 244 instantiations (measurement-based reuse).
+
+## Builder = "algebraic program" for the table
+areeb encodes his 1219x35-bit batch table as an XOR-of-products circuit with ~96
+distinct product terms + feedback, costing 244 toffolis (counting recomputations).
+Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style),
+(2) co-design factorization so quantized words admit short reps.
+
+## [Dec 18 03:16 UTC] GF(2) static-dictionary result — NEGATIVE, but decisive
+- Full deg-2 basis WITH negations (const + 22 linear + 220 quad = 243 terms) on areeb's own c0 table (1219x35 bits): **rank(A)=65/243**, and word bit 0 is **INCONSISTENT** (y not in span).
+- Conclusion: the word table is NOT a static degree<=2 polynomial of the 11 selection bits even with negations. areeb's circuit is a *program*: his 95 cleanup-tail blocks XOR aux (deg-2 monomials) back INTO the selection workspace (e.g. CX q48 q3), so selection bits mutate mid-circuit — effective functions exceed deg 2. Dynamic/programmatic synthesis, not static sparse solve.
+- Implication: to beat 244 CCX we must search over programs (selection-bit mutation schedules), or co-design the words table (todo step 5) so it admits a static deg-2 rep. Static-solve shortcut is dead (proven).
+- Scripts: gf2_rref.py / gf2_rref.log (bug note: inconsistent bits crash at p[c] pivot-on-y — treat as inconsistent marker).
+
+## [REFIT v2] block-coordinate joint refit (w+u) at C=20 — RUNNING
+- Sandbox reset at ~12:30 wiped /tmp + session files; rebuilt from context. v86.zip intact; /tmp/v86_dfthcsos.npz
+  + /tmp/v86x/dfthcsos/*.kmb restored; calibration re-verified (le=46.862190, err2=0.01999999998, Eg=3.914898).
+- CRITICAL BUG FOUND+FIXED: u-gradient einsum 'rcpq,rbq->rcp' DROPPED b -> numpy summed over b (all-b average!).
+  Correct: Gu='rcpq,rbq->rbcp', GUt='rcqp,rbq->rbcp', gun=einsum('rbcp,rbc->rbp',Gu+GUt,w). FD-verified (1e-7).
+- G (df/dX) = Xf@(D+D.T) FD-exact; earlier 2x factor harmless. err2 target = tei + SPARSE S diagonal pairs only.
+- Joint single L-BFGS fails (mixed scales); block-coordinate works: round0 0.228->0.198, round1 ->0.1776,
+  ~7min/round, ~0.02/round descent. Gate 0.02 maybe ~15 rounds. joint_ckpt.npz saved per round.
+- If plateau >0.02: fallback C=30 (prize T x Q ~0.6x?) or annealed C 45->30->20.
