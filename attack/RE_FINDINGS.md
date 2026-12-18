@@ -104,3 +104,17 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
   - Reverse pass in reverse order must clear word registers + workspace; selection unchanged; no phase flips. v86 passes ALL.
 - v86 npz angle_words == exactly what the 15 loaders produce, bit-for-bit, all 1219 addresses × 75 words. Harness is now the acceptance test for OUR OWN synthesized loaders (milestone 2).
 - Simulation speed: full 15-circuit forward+reverse on 1219 addresses < 1s. Iteration loop is instant.
+
+## 2025-12-18 — MILESTONE 2 COMPLETE: our own loader family synthesized & accepted
+- **Official harness contract decoded from recover_words_from_circuits (circuits.py:433-570)**:
+  - `reset_between_circuits`: after circuit k, harness CLEARS the sim and REWRITES word registers with batch k before running circuit k+1. So circuit k+1 starts with word regs = batch k, NOT zero. Circuits must be DIFFERENTIAL (batch k -> batch k+1); NEVER reset word regs (R on nonzero = dephasing = rejection).
+  - Reverse traversal is literal gate reversal; every CX/X/CCX/del_and is self-inverse, so reverse automatically restores batch k-1. del_and (HMR+CZ-if) uncompute costs 0 Toffoli.
+  - **Angle Toffoli metric counts ONLY toffoli-like ops (CCX/CCZ/CSWAP), mean per shot over forward+reverse. CX and HMR are FREE.**
+- **synth_v1.py — differential degree-2 synthesizer (WORKS END-TO-END)**:
+  - word bits = arbitrary degree-2 GF(2) polys of the 11 raw sel bits; delta = W_k xor W_{k-1} stays degree-2.
+  - per bit: const -> X(word) [free], linear -> CX(sel,word) [free], quadratic -> init_and [1 CCX] + CX(aux,word) [free] + del_and [0 CCX, shared monomial auxs].
+  - Result: 53 CCX/circuit, 99 qubits (cap 128), **total 795 CCX vs areeb 3220**.
+  - accept.py (exact official contract incl. reset_between_circuits + reverse restore checks): forward ALL MATCH, reverse OK, workspace clean, phase unflipped, toffoli/shot 1590 (= 2x795).
+- **Score projection if refit fits within degree-2**: angles T 6440 -> 1590; T = 6422+1590 = 8012 vs 12862 -> dfthcsos cost x0.623 -> gm ~ 33.64 x 1.17 ~ 39.4 (before C-reduction and lambda work).
+- **Why areeb needs 244 CCX but degree-2 needs only ~55**: aux ACCUMULATION lets him build degree-3 terms (CCX with aux as control: aux &= s_i after aux holds a quadratic form). Full degree-3 basis = 232 monomials ~ his budget. Fixed-basis deg-2 spans {1, s_i, s_i&s_j} regardless of linear pre-transform (quadratic forms closed under GL(11,2)).
+- **OPEN PROBLEM (the road to 34+)**: refit must find a degree-2-expressible word table (5025 GF(2) dof) passing err2<0.02, err1, Lambda>49, E_gap>3.914898. areeb's full-freedom floor is 0.01999999998. Discrete GF(2) constraint <-> continuous theta optimization coupling is the research frontier. Degree-3 fallback: 232 monomials/circuit budget ~= areeb's 244, still full table freedom upgrade path.
