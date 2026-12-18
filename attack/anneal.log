@@ -1,0 +1,4 @@
+anneal start: C=45 err2=0.01999999998
+13:48:38 C=44: drop r8c39 | w err2=0.027982 | u err2=0.025318 (242s)
+BUDGET OUT at C=45; feasible frontier C=44 (ckpt err2=0.025318)
+FRONTIER: C=44 err2=0.025318 — saved anneal_w/u_C44.npy
