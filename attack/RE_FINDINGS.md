@@ -161,3 +161,12 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - Aux CCXs in k0: 147 (97 are word-direct). Naive fresh-wire scheduler (each increment its own wire, kept until last control use): PEAK 140 live wires -> 186 total qubits > 128 CAP. areeb's accumulation exists precisely to fit 128.
 - Scheduler must therefore trade CCX vs qubits: del_and + RECOMPUTE increments when needed again (extra CCX), or selective re-accumulation. This is the core optimization of the term-space scheduler — a bounded resource-allocation problem (140 live demand vs 82 available slots).
 - Term-space replay with word-CX guarded (skip word targets) validated for this analysis; ccxs = 147 (c1,c2) coefficient vectors recorded.
+
+## 2026-12-18 — HEDGE-WIZARDRY DATASET DOWNLOADED + FULLY MINED (542MB, manwithacat/vqcc-hedge-wizardry)
+- Contains HW-01..HW-32 public parts: chemistry 17 entries, dqi 11, invsqrt 2, all official-verifier PASS, entries.csv with local costs.
+- **BEST PUBLIC PER TASK vs OUR v86 (lower cost = better):**
+  - chemistry: HW-32 = 244.3028M  vs OURS 244.1103M  -> OURS BETTER
+  - dqi: HW-31 = 345.119B vs OURS 304.981B -> OURS BETTER
+  - invsqrt: HW-26 = 78,674 vs OURS 60,076.03 -> OURS BETTER
+- **CONCLUSION: v86 beats EVERY public part in the entire hedge-wizardry repository on all 3 tasks.** The +0.0004 blend edge (33.6436) comes from the notebook's runtime assembly (assembly_best.json built at runtime, not in this dataset) - next session: pull newest notebook version outputs if worth +0.0004.
+- Goldmine intel: HW-11..14 confirm C40 chemistry is PUBLICLY DONE (Lera tensorqrom, dead-word Rust search) - validates our C-reduction roadmap. HW-31 DQI = 890q / 345B line.
