@@ -170,3 +170,11 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
   - invsqrt: HW-26 = 78,674 vs OURS 60,076.03 -> OURS BETTER
 - **CONCLUSION: v86 beats EVERY public part in the entire hedge-wizardry repository on all 3 tasks.** The +0.0004 blend edge (33.6436) comes from the notebook's runtime assembly (assembly_best.json built at runtime, not in this dataset) - next session: pull newest notebook version outputs if worth +0.0004.
 - Goldmine intel: HW-11..14 confirm C40 chemistry is PUBLICLY DONE (Lera tensorqrom, dead-word Rust search) - validates our C-reduction roadmap. HW-31 DQI = 890q / 345B line.
+
+## 2026-12-18 — v87 SUBMITTED (PENDING): assembly_best chemistry
+- Downloaded manwithacat/vqcc-apache-public-circuits file-level via kagglesdk (12835 files listed; ApiDownloadDatasetRawRequest works; v1 filePath endpoint is broken/HTML).
+- parts/assembly_best.json: chemistry cost 244,110,076.88692513, official verifier PASS (2026-12-18), word table b7e3f98720cc (maoxin123 3.220-CCX loaders family 8ab213a7a8ea), npz = factorizations/fe13b519497d.npz (sha 0dcd8740fc245032...).
+- All 16 files downloaded, every SHA-256 verified. v86's angle_k loaders are IDENTICAL sizes to maoxin's -> v86 already uses maoxin loaders; only submission.npz differs (1855560 vs 1102692 bytes = refit weights).
+- v87 zip = v86 with dfthcsos/submission.npz swapped to assembly npz. Uploaded OK (16:49:51 UTC), status PENDING.
+- Expected: cost 244.110077M vs 244.110304M -> gm +~0.000010 -> ~33.64319 (tiny, salt-dependent). Real value: proves our download/assemble/submit pipeline end-to-end; new best-cost baseline on file.
+- kagglesdk auth note: KaggleClient(api_token=TOKEN) constructor arg works; setting client.api_token attribute does NOT (401).
