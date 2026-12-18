@@ -89,3 +89,10 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
   Nobody public near 36. Areeb loaders sum 3220/pass < goodpjw 3304 < maoxin 3357 (we lead). Dead words exist
   (goodpjw "words that do not matter" get new values to shorten loaders). Public edge over v86: only +0.0004.
 - OUR novel lever: annealed C-reduction w/ heavy reopt (nobody public does this).
+
+## 2025-12-18 — CircuitBuilder probe + lookup benchmark (session 3)
+- `km.CircuitBuilder` full API exposed (official kit areeb used): init_and/del_and (CCX monomial accumulators), init_lookup/del_lookup (quantum-address → classical-table lookup), init_gf2_mul/del_gf2_mul (GF(2^m) mult, uncompute = 0 Toffoli), push/pop_condition, create_quantum_register, cx/ccx/hmr broadcast.
+- **init_lookup benchmark (11-bit addr, 8-bit out)**: unary-iteration based → 2046 CCX + ~10k CX per circuit REGARDLESS of table structure (random, 1219-defined, or polynomial table — same cost). areeb k0 = 244 CCX. Naive lookup = 8× worse → angles T would be 61k vs 6.4k → DEAD END for direct table loading.
+- **Degree-2 test on areeb words**: all 75 word columns of angle_words (1219,75) FAIL exact GF(2) degree-2 fit over RAW 11 address bits (0/75 solvable, 67 monomial features). Since deg-2 over ANY fixed linear basis transform ⊂ deg-2 over raw bits (quadratic forms), areeb's table is NOT fixed-basis degree-2 → his 23k sel-CX network EVOLVES the basis mid-program; monomials are over the time-varying basis (matches synth.py decode: 180 distinct monomials over evolving basis, basis_schedule.json).
+- **Implication for our synthesizer**: word table family = "degree-≤2 over a scheduled evolving basis". Synthesis = joint search over (basis schedule, monomial set, folding CX) to hit target words exactly. Our refit must ultimately produce tables in (or near) this family, or we accept more CCX (degree-3 fixed basis ≈ 231 monomials ≈ areeb's 244 budget ceiling).
+- Circuit iterable bug persists: use `str(circuit).splitlines()` to count/dump gates.
