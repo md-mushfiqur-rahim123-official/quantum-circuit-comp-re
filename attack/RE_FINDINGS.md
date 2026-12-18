@@ -73,3 +73,10 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - Joint single L-BFGS fails (mixed scales); block-coordinate works: round0 0.228->0.198, round1 ->0.1776,
   ~7min/round, ~0.02/round descent. Gate 0.02 maybe ~15 rounds. joint_ckpt.npz saved per round.
 - If plateau >0.02: fallback C=30 (prize T x Q ~0.6x?) or annealed C 45->30->20.
+
+## [ANNEAL RESULT] shape-reduction frontier (Dec 18)
+- Annealed drop+reopt from areeb's exact C=45: dropping ONE copy (C=44) -> err2 0.0253 even after reopt.
+  Areeb's factorization IS the fit floor at R=9,B=127: his err2=0.01999999998 is the binding chemistry constraint.
+- Deep reopt test at C=44 (400+150 iters/round) running to decide if heavy opt can recover <0.019. If not,
+  shape lever DEAD -> pivot: (a) u-polish at C=45 for err2 margin then w/W re-balance for lower Lambda/lambda_eff,
+  (b) one-body eigvec re-encode, (c) invsqrt/dqi task attacks for gm.
