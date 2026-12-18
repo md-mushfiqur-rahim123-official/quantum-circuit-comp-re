@@ -35,14 +35,15 @@ for p in ops:
         V[qid(p[1])] ^= 1
     elif p[0] == 'CCX':
         a, b, t = qid(p[1]), qid(p[2]), qid(p[3])
-        ccxinfo.append((t, V[t].copy()))
-        V[t] ^= V[a] & V[b]
+        inc = V[a] & V[b]
+        ccxinfo.append((t, V[t].copy(), inc))
+        V[t] ^= inc
     elif p[0] in ('R', 'HMR'):
         V[qid(p[1])] = 0
 print('CCXs replayed:', len(ccxinfo))
 
 # ---- pass 2: solve T over span{increments, sel, 1} ----
-mons = [V[t] ^ before for (t, before) in ccxinfo]  # increment vectors
+mons = [inc for (t, before, inc) in ccxinfo]  # increment vectors
 import itertools
 QUADS = [(i, j) for i, j in itertools.combinations(range(11), 2)]
 quadvecs = [V[SEL[i]] & V[SEL[j]] for i, j in QUADS]
@@ -76,7 +77,7 @@ for p in ops:
     if op == 'X' and qid(p[1]) in WSET:
         continue  # drop his const fold
     if op == 'CCX':
-        t, before = ccxinfo[ci_ptr]; ci_ptr += 1
+        t, before, incj = ccxinfo[ci_ptr]; ci_ptr += 1
         j = ci_ptr - 1
         # pre-folds for accumulated targets (bits needing m_j)
         need = np.where(C[:, j])[0]
