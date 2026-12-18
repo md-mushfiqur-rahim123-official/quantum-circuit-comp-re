@@ -125,3 +125,15 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - **rank(M244)=244, kernel dim=0: all his monomials independent — his 244 CCX is tight within his own monomial set.** Shaving CCX requires NEW monomials from modified basis schedules (search problem), not subset selection.
 - GREEDY XOR set-cover over dense monomials FAILS (stuck at iter 2) — do not retry; use rank/consistency methods.
 - Standing options for 34+: (a) refit constrained to our degree-2 manifold (loaders cost 1590 T vs 6440; err2 achievability unknown), (b) pool-expansion search for cheaper covers (hard), (c) accept areeb-cost loaders and win via C-reduction + lambda (needs table change -> loader synthesis in his evolving class, hard).
+
+## 2025-12-18 — Fold-rewiring attempt 1: key structural facts (rewire0.py)
+- GOOD: areeb k0 has ZERO word-dependent CCX (no aux computation reads word registers) — dropping/rewriting folds cannot corrupt monomial computation.
+- PROBLEM: folds are INTERLEAVED with monomial computation (first HMR only at op 13186/48173); by any late insertion point only 94 wire vectors remain live (rest del_and'ed) — span solve fails (rank 94 < needed). "Insert all folds at end" is DEAD.
+- Aux ACCUMULATES: CCX target wires hold XOR-sums of increments, so individual monomials are not extractable from late wires.
+- CORRECT ENGINE (next session, precise algorithm):
+  1. Symbolic replay in TERM-SPACE: each wire value = GF(2) coefficient vector over terms {11 sel, const, 244 CCX increments}; each increment's 1219-vector recorded.
+  2. Solve new table over term space (spans identical to wire space by construction).
+  3. Emit own program in his op order: for each CCX, obtain control wires by lookup-or-build (CX-combine from wire pool, free); if the increment is NEEDED (fold solution or future control component) emit CCX into a FRESH wire + fold CX into word bits immediately + keep alive until last use; else SKIP the CCX entirely (direct CCX savings!).
+  4. del_and each wire right after its last use (liveness from term-usage schedule) to stay under the 128-qubit cap.
+  5. Validate with accept.py; k0 sanity = reproduce areeb's own table exactly.
+- Skipped CCXs = real Toffoli savings on top of cost parity; how many depends on how few increments the new table's solution uses.
