@@ -156,3 +156,8 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 ## 2025-12-18 — Kernel min-support search (k0): no reduction found
 - Built 32-dim solution kernel of the span system; steepest-descent over 1- and 2-vector kernel combinations found ZERO support reduction (start cost 256, stuck immediately). Combined with rank(M)=244 (all monomials independent), evidence is now strong that areeb's 244 CCX is near-optimal WITHIN his own monomial pool.
 - Strategic conclusion: CCX savings must come from (a) degree-2 refit manifold (our 795-CCX engine, cost 1590T vs his 6440T — biggest prize), or (b) pool expansion via new CX-layers (his span enlarged with new monomials, then re-solve), not from subset selection. Recommended priority unchanged: (a) first.
+
+## 2025-12-18 — Scheduler liveness feasibility check (fresh-wire scheme)
+- Aux CCXs in k0: 147 (97 are word-direct). Naive fresh-wire scheduler (each increment its own wire, kept until last control use): PEAK 140 live wires -> 186 total qubits > 128 CAP. areeb's accumulation exists precisely to fit 128.
+- Scheduler must therefore trade CCX vs qubits: del_and + RECOMPUTE increments when needed again (extra CCX), or selective re-accumulation. This is the core optimization of the term-space scheduler — a bounded resource-allocation problem (140 live demand vs 82 available slots).
+- Term-space replay with word-CX guarded (skip word targets) validated for this analysis; ccxs = 147 (c1,c2) coefficient vectors recorded.
