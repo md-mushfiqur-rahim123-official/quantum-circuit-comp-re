@@ -96,3 +96,11 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - **Degree-2 test on areeb words**: all 75 word columns of angle_words (1219,75) FAIL exact GF(2) degree-2 fit over RAW 11 address bits (0/75 solvable, 67 monomial features). Since deg-2 over ANY fixed linear basis transform ⊂ deg-2 over raw bits (quadratic forms), areeb's table is NOT fixed-basis degree-2 → his 23k sel-CX network EVOLVES the basis mid-program; monomials are over the time-varying basis (matches synth.py decode: 180 distinct monomials over evolving basis, basis_schedule.json).
 - **Implication for our synthesizer**: word table family = "degree-≤2 over a scheduled evolving basis". Synthesis = joint search over (basis schedule, monomial set, folding CX) to hit target words exactly. Our refit must ultimately produce tables in (or near) this family, or we accept more CCX (degree-3 fixed basis ≈ 231 monomials ≈ areeb's 244 budget ceiling).
 - Circuit iterable bug persists: use `str(circuit).splitlines()` to count/dump gates.
+
+## 2025-12-18 — loadsim.py: full circuit-family harness VALIDATED (milestone 1 complete)
+- `attack/loadsim.py` = complete local word-recovery harness replicating the official `recover_words_from_circuits` contract:
+  - ALL 15 circuits run SEQUENTIALLY in ONE `km.Simulator` (later circuits depend on state left by earlier ones — per-circuit isolated sims FAIL for k≥1; this was the bug).
+  - Circuit k must leave angle_words[:, k*J:(k+1)*J] in the shared word registers (J=5, brot=7, little-endian).
+  - Reverse pass in reverse order must clear word registers + workspace; selection unchanged; no phase flips. v86 passes ALL.
+- v86 npz angle_words == exactly what the 15 loaders produce, bit-for-bit, all 1219 addresses × 75 words. Harness is now the acceptance test for OUR OWN synthesized loaders (milestone 2).
+- Simulation speed: full 15-circuit forward+reverse on 1219 addresses < 1s. Iteration loop is instant.
