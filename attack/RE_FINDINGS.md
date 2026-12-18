@@ -142,3 +142,8 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - T ∈ span{244 increments + 11 sel + 55 quads + 1} CONFIRMED via full GF(2) solve (rank 279, consistent). Solve with only {increments+1} FAILS — sel/quads features are needed in the folds (sel = free CX; quads = extra CCX).
 - One particular solution uses support: 244 monos + 11 sel + 0 quads + 1 const → 244 CCX = cost parity with areeb (upper bound, NOT minimal). Kernel is 32-dim — min-support search (kernel-guided reduction / info-set decoding) may shrink below 244. Next session.
 - Emission plan (fresh-wire term-space scheduler) unchanged; support solution gives exact fold wiring once controls are rebuilt.
+
+## 2025-12-18 — Emitter v1 built (emit_rewire.py), one bug from completion
+- Full emitter implemented: value replay records per-CCX (target, before-value); accumulated-increment fold trick (CX before+after CCX => bit ^= increment exactly, no extra qubits); span solve over {244 increments, 11 sel, 55 quads, 1}; sel/const/quad folds inserted before first HMR; his word-directed CX/X dropped.
+- BLOCKER: inline span solve says 'not in span' although the IDENTICAL standalone solve (same pool, /tmp/k0_monos2.npy increments) succeeds. Suspicion: subtle replay divergence vs k0_monos2 extraction (compare mons vs npy elementwise — first debug step). All code in attack/emit_rewire.py.
+- Accumulated-fold trick and emission design validated on paper; once solve matches, k0 sanity (reproduce areeb table) + accept.py verify are the last steps before full-family emission.
