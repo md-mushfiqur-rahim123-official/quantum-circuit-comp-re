@@ -1,0 +1,4 @@
+deep reopt C=44 start err2=0.025318
+14:06:26 rd0: w err2=0.019826 | u err2=0.017888 (787s)
+GATE REACHED
+final err2=0.017888

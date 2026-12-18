@@ -80,3 +80,12 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - Deep reopt test at C=44 (400+150 iters/round) running to decide if heavy opt can recover <0.019. If not,
   shape lever DEAD -> pivot: (a) u-polish at C=45 for err2 margin then w/W re-balance for lower Lambda/lambda_eff,
   (b) one-body eigvec re-encode, (c) invsqrt/dqi task attacks for gm.
+
+## [DEEP REOPT WIN] C=44 GATE REACHED (Dec 18 14:06)
+- deep_reopt @C=44: err2 0.0253 -> 0.017888 < 0.019 GATE in ONE round (400w+150u iters). Heavy per-drop reopt
+  defeats the fit floor! Shape lever ALIVE. anneal_refit2.py continues drop-by-drop from C=44 w/ 400+150 iters.
+- [NOTEBOOK MINE 2] Public meta exhausted at ~33.6436 (manwithacat V303 blend = areeb parts + kozykappa double
+  eigvec swap lam 46.8621490, chem cost 244,110,089 + Atakan DQI phase fixes + varianceofx invsqrt 60,076.03).
+  Nobody public near 36. Areeb loaders sum 3220/pass < goodpjw 3304 < maoxin 3357 (we lead). Dead words exist
+  (goodpjw "words that do not matter" get new values to shorten loaders). Public edge over v86: only +0.0004.
+- OUR novel lever: annealed C-reduction w/ heavy reopt (nobody public does this).
