@@ -36,20 +36,24 @@ for p in ops:
     elif p[0] == 'CCX':
         a, b, t = qid(p[1]), qid(p[2]), qid(p[3])
         inc = V[a] & V[b]
-        ccxinfo.append((t, V[t].copy(), inc))
+        ccxinfo.append((t, V[t].copy(), inc, t in WSET))
         V[t] ^= inc
     elif p[0] in ('R', 'HMR'):
         V[qid(p[1])] = 0
 print('CCXs replayed:', len(ccxinfo))
 
 # ---- pass 2: solve T over span{increments, sel, 1} ----
-mons = [inc for (t, before, inc) in ccxinfo]  # increment vectors
+mons = [inc for (t, before, inc, isw) in ccxinfo if not isw]
+fixed = np.zeros((35, NV), np.uint8)
+for (t, before, inc, isw) in ccxinfo:
+    if isw and t in WORDS:
+        fixed[WORDS.index(t)] ^= inc
 import itertools
 QUADS = [(i, j) for i, j in itertools.combinations(range(11), 2)]
 quadvecs = [V[SEL[i]] & V[SEL[j]] for i, j in QUADS]
 P = np.array(mons + [V[q] for q in SEL] + quadvecs + [np.ones(NV, np.uint8)], np.uint8)
 n = P.shape[0]
-A = np.concatenate([P, T], 0).T.copy().astype(np.uint8)
+A = np.concatenate([P, T ^ fixed], 0).T.copy().astype(np.uint8)
 row = 0; piv = []
 for col in range(n):
     selr = next((r for r in range(row, A.shape[0]) if A[r, col]), None)
@@ -66,6 +70,7 @@ mono_sup = C[:, :len(mons)].sum(axis=0)
 print('mono support used:', int(mono_sup.sum()))
 
 # ---- pass 3: emit ----
+aux_idx = [i for i, (t, b2, i2, isw) in enumerate(ccxinfo) if not isw]
 out = []
 ci_ptr = 0
 for p in ops:
@@ -77,8 +82,10 @@ for p in ops:
     if op == 'X' and qid(p[1]) in WSET:
         continue  # drop his const fold
     if op == 'CCX':
-        t, before, incj = ccxinfo[ci_ptr]; ci_ptr += 1
-        j = ci_ptr - 1
+        t, before, incj, isw = ccxinfo[ci_ptr]; ci_ptr += 1
+        if isw:
+            out.append(' '.join(p)); continue
+        j = aux_idx[ci_ptr - 1]
         # pre-folds for accumulated targets (bits needing m_j)
         need = np.where(C[:, j])[0]
         if len(need) and before.any():
