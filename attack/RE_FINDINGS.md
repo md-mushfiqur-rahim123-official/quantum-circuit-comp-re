@@ -73,3 +73,27 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - Joint single L-BFGS fails (mixed scales); block-coordinate works: round0 0.228->0.198, round1 ->0.1776,
   ~7min/round, ~0.02/round descent. Gate 0.02 maybe ~15 rounds. joint_ckpt.npz saved per round.
 - If plateau >0.02: fallback C=30 (prize T x Q ~0.6x?) or annealed C 45->30->20.
+
+## [ANNEAL RESULT] shape-reduction frontier (Dec 18)
+- Annealed drop+reopt from areeb's exact C=45: dropping ONE copy (C=44) -> err2 0.0253 even after reopt.
+  Areeb's factorization IS the fit floor at R=9,B=127: his err2=0.01999999998 is the binding chemistry constraint.
+- Deep reopt test at C=44 (400+150 iters/round) running to decide if heavy opt can recover <0.019. If not,
+  shape lever DEAD -> pivot: (a) u-polish at C=45 for err2 margin then w/W re-balance for lower Lambda/lambda_eff,
+  (b) one-body eigvec re-encode, (c) invsqrt/dqi task attacks for gm.
+
+## [Dec 18 18:30 UTC] C=44 candidate chain — results so far
+- Theta encoder BUILT+VALIDATED (encode_c44.py): backward-pass inverse Givens on areeb's tree,
+  roundtrip 7.8e-16 exact; words range [0,127] (mod-128 wrap for theta=2pi).
+- deep_ckpt C=44 continuous err2=0.017888 BUT quantized err2=0.0673, err1=0.2957, Lam=294.4,
+  E_gap=5.08 -> lam_eff 54.43 (areeb 46.86). Quantization gap + gate failures are the blockers.
+- Per-row lattice projection (theta_opt stage1): NO improvement — rounded-exact backward angles
+  are already a local opt; quantization error is inherent to the continuous target.
+- wB-only (395 params) CANNOT fix err1 (stalls 0.2576). FD-verified wb_opt-style grads.
+- areeb KKT-tightness PROVEN (wb_areeb.py): at his exact point, wB-only Lam reduction breaks
+  err1 immediately (0.020000->0.0203+). NO free win without new theta/circuits.
+- gate_joint.py ENGINE BUILT: joint (w,wB,u2) lambda_eff-min with err1/err2/E_gap penalties,
+  full analytic grads, FD PASS 10/10 (rel<=2e-6). Running as daemon at C=44 (gate_ckpt.npz).
+- KEY STRUCTURE: npz W/H2_I are data-only; circuits (kmb) encode ONLY theta (angle_words).
+  Any u2 change => new circuits => synthesizer (term-space scheduler) is on critical path.
+- Gate check math: verifier computes gates from QUANTIZED angle_words only (U in npz is
+  dequantized echo). aw range [0,127], brot=7, theta=word/64.
