@@ -137,3 +137,8 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
   4. del_and each wire right after its last use (liveness from term-usage schedule) to stay under the 128-qubit cap.
   5. Validate with accept.py; k0 sanity = reproduce areeb's own table exactly.
 - Skipped CCXs = real Toffoli savings on top of cost parity; how many depends on how few increments the new table's solution uses.
+
+## 2025-12-18 — Rewiring solve on areeb's own table (k0)
+- T ∈ span{244 increments + 11 sel + 55 quads + 1} CONFIRMED via full GF(2) solve (rank 279, consistent). Solve with only {increments+1} FAILS — sel/quads features are needed in the folds (sel = free CX; quads = extra CCX).
+- One particular solution uses support: 244 monos + 11 sel + 0 quads + 1 const → 244 CCX = cost parity with areeb (upper bound, NOT minimal). Kernel is 32-dim — min-support search (kernel-guided reduction / info-set decoding) may shrink below 244. Next session.
+- Emission plan (fresh-wire term-space scheduler) unchanged; support solution gives exact fold wiring once controls are rebuilt.
