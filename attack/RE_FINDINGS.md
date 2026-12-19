@@ -219,3 +219,53 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
   phase linear in e) — maybe compute phase DURING decode to skip the separate evaluator pass.
 - Tools committed: attack/dqi_E_scan.py (register-map + stream census), /tmp/ccx_all.txt
   (318,871 CCX with reg.bit operands, rebuildable).
+
+## [Dec 19 night++] KICKMIX SEMANTICS CRACKED + REFERENCE CALIBRATED (decoder work begins)
+- CORRECTION of previous entry: ALL 318,871 toffoli-like gates are PURE QUANTUM (3 q-operands
+  each; 292,107 target S-range qubits, 20,060 ancillas). The earlier 'classical-bit decode'
+  reading was a q/b index collision bug in the register map. Classical bits carry conditioning
+  + measurement outputs only.
+- HMR SEMANTICS (experimentally verified with km.Simulator): HMR q b on a Z-basis qubit with
+  value v => measured bit b = RANDOM (50/50), tracked shot phase multiplied by (-1)^v
+  DETERMINISTICALLY, qubit reset to |0>. Verified: v=1 -> 100% phase flips across all shots,
+  v=0 -> 0%. This is the MBUC primitive: quantum-computed value -> deterministic phase +
+  free qubit release (value info is DESTROYED except as phase — cannot recover it later).
+- NEG-if-b: builder.neg_if(b) emits 'NEG if b' = direct global-phase write from a classical
+  bit. builder.z(km.b) also emits NEG-if. CZ/CCZ accept km.b legs (conditioned phasing).
+- areeb's phase mechanism observed in-stream: CX-network computes parity into a qubit ->
+  HMR (phase (-1)^parity, random bit) -> 'Z qX if b' applies the extracted phase sign onto
+  other live qubits / or NEG-if paths. 309 bare NEG total.
+- REFERENCE CIRCUIT BUILT (build_reference_circuit(4095,70,12), 4s):
+  Q = 1,893 qubits, T = 5,725,461 toffoli-like, 86,051,014 ops. Saved /tmp/dqi_reference.kmb.
+  AREEB = Q 900 (-52%), T 318,871 (-94.4%) => areeb is ~79x cheaper than the official
+  reference. He did NOT just tune the reference; he rebuilt the algorithm around MBUC.
+- AREEB STRUCTURE MAP (2M-line chunks):
+  * Lines 0-82M (62% of stream): ZERO CCX, ZERO HMR. 11.29M PUSH/POP_CONDITION blocks +
+    38.9M CX-on-bits + 54.8M BIT_INVERT + 12.2M BIT_STORE = per-shot CLASSICAL preprocessing
+    of M (masks, branch conditions) — completely FREE in T.
+  * Lines 82M-132M: quantum decode. CCX density peaks at chunks 92M (34.5k), 114M (33.5k),
+    128M (20.6k). HMR == CCX counts exactly in chunks 100M/102M (16,290/16,290, 16,420/16,420)
+    = paired compute-then-measure cycles.
+  * All 70 syndrome registers are HMR-measured repeatedly (S6: 9,121x, S13: 4,721x, S14: 4,685x,
+    S1/S2/S4/S7/S8/S21: ~4,600-4,900x, others 300-900x) — S doubles as scratch; repeated
+    compute-measure-reset cycles extract phase factors and free qubits mid-algorithm.
+  * 60 ancillas (q840-899): only 20,060 CCX touch them; they live the whole decode region.
+- INTERPRETATION: areeb's algorithm = EEA whose nonlinear control flow (degree updates, swaps,
+  halting) runs CLASSICALLY on measured bits via condition branches; only the GF(2^12) linear
+  algebra stays quantum. The measured values contribute deterministic phase factors; the
+  random measurement bits select classical branches (PUSH_CONDITION) so each shot only pays
+  the toffolis of its own branch. This is why executed mean (318,871) << static (318,877 is
+  coincidentally close, but branch-selective firing is the point of the 11.3M blocks).
+- OUR DECODER PLAN (ranked):
+  1. Reimplement MBUC-style RS decoder from scratch with CircuitBuilder primitives
+     (gf2_imul/init_gf2_inverse/gf2_phase_by_product/unary_iteration/flip_if_*): same
+     architecture class as areeb, our own schedule. Validate on small (m,n) first
+     (e.g. m=31,n=6,degree=5 via --m/--n flags of the verifier), then scale.
+  2. Exploit: degrees/measured values classical => free control flow; keep live quantum set
+     minimal (target < 60 ancillas); push every possible nonlinear decision into classical
+     branches.
+  3. Levers once correct: Q (each ancilla saved = -0.22%), T (branch pruning, cheaper GF
+     multiply-add chains).
+- Verifier quirks learned: score uses circuit.num_qubits (declared), T = mean fired toffoli
+  over 102,400 shots, eps gate = 0 errors (deterministic circuits only), batch 256,
+  seed = sha256(kmb bytes) (+salt) — circuit bytes change the TEST CASES.
