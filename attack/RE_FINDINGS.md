@@ -149,3 +149,19 @@ Tools committed: loader_extract/loader_plan/loader_synth/loader_poly2/loader_reu
   rewritten NR pipeline (numpy over 3.13M x in seconds). Use it before touching circuits.
 STATUS: all three probed surfaces (chem loader, invsqrt, C=45 lambda) are areeb-tight.
 Next frontier: dqi (900 circuits, 691947 bits, 4165 regs — str() OOMs; needs chunked Circuit API analysis).
+
+## [Dec 19 late night] DQI opened — score formula + areeb census (THE remaining frontier)
+- dqi.kmb = 1GB, 132,048,862 instructions, static toffoli 936,501 (312,167 CCX + 6,704 CCZ),
+  EXECUTED mean 318,871/shot. Ops: CX 38.9M, BIT_INVERT 54.8M, BIT_STORE0 12.2M,
+  PUSH/POP_CONDITION 11.29M pairs(!), CZ 1.77M, HMR 80,621 + R 40,741, SWAP 557k.
+- Registers: S0..S69 (quantum syndromes, 12b) + E0..E4094 (classical MBUC inputs, 12b) = 4165 x 12.
+- Score = R(eps_plus) x Q^2 x T; areeb R~1.19 = Clopper-Pearson statistical penalty at 0 failures
+  (eps_plus ~ -ln(delta)/N = 88.7/102400) -> R is FIXED for everyone, no lever.
+- LEVERS: T (318,871 executed toffoli/shot) and Q^2 (900^2; -1 qubit = -0.22%).
+- CONDITIONED-GATE MASTERY: static 936,501 -> executed 318,871 = only 34% of his gates fire on an
+  average shot. areeb's edge = hand-written conditional assembly (11.3M conditioned blocks).
+- CCX concentrates on E0..E~70 (E0: 49,206 static) — per-position membership logic, register-repeated
+  structure suspected -> cross-register CSE opportunity UNTESTED.
+- kmx dump at /tmp/dqi.kmx (2.9GB) for streaming analysis; per-register census scripts inline in session.
+NEXT: extract per-position boolean membership function f(M_j) (12->1 bit), find minimal circuit,
+compare against areeb's per-position cost; then liveness for Q; then conditioned-block restructuring.
