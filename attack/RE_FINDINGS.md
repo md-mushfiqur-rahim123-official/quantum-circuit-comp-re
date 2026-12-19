@@ -135,3 +135,17 @@ CONCLUSION: chem loader (6440 T, 50% of chem T) is areeb-tight; no quick splicin
   score = Q*C, tol 2^-24/sqrt(x) relative — real algorithmic optimization, tractable but days),
   (c) dqi loader structure (691947 bits, 4165 regs — str() OOMs; needs chunked analysis).
 Tools committed: loader_extract/loader_plan/loader_synth/loader_poly2/loader_reuse/probe_poly2/config_opt.
+
+## [Dec 19 night] INVSQRT attack — machine-tested, CLOSED (areeb tolerance-saturated)
+- Reference generator (nr_reference_circuit.py) at default Precision: 7735 toffoli, 260 qubits,
+  model error 2^-25.07 — areeb's hand-built circuit: 1781 toffoli, 36 qubits (4.4x cheaper than reference).
+- Full-domain error probe (invsqrt_probe.py, 3.13M x in 7s via kickmix): areeb's worst |err|/tol = 0.9988
+  at x=484 — he sits at 99.88% of the tolerance budget. ZERO precision slack to mine.
+- True-liveness analysis (backward dataflow, HMR=kill): max concurrent live scratch = 14, zero mergeable
+  pairs -> Q=36 is minimal for his schedule. Q 36->35 (=-2.78% score) needs instruction REORDERING
+  (schedule compaction), not just remapping.
+- Remaining invsqrt lever: structurally different algorithm at same error (uncertain, research-scale).
+- NOTE: reference's fixed_point_model + full-domain error eval = fast local tuning harness for ANY
+  rewritten NR pipeline (numpy over 3.13M x in seconds). Use it before touching circuits.
+STATUS: all three probed surfaces (chem loader, invsqrt, C=45 lambda) are areeb-tight.
+Next frontier: dqi (900 circuits, 691947 bits, 4165 regs — str() OOMs; needs chunked Circuit API analysis).
