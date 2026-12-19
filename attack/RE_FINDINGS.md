@@ -106,3 +106,32 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
 - C=45 attack running: gate_joint from areeb's exact point (le=46.8622, e1=e2=0.0200).
   If a direction reduces le with e1,e2 brought under 0.0195 -> submittable win (needs new circuits).
 - gate_ckpt naming now per-C (gate_ckpt_C{C}.npz).
+
+## [Dec 19 late] LOADER SYNTHESIS ATTACK — machine-tested, 3 routes CLOSED (honest negatives)
+Toolchain rebuilt after env reset (judge/synth/tree_opt lost; kickmix+verifiers+areeb_extract survived).
+KEY DISCOVERY: .kmx is a TEXT format (km.Circuit(text)); full verifier contract read from
+comp/verifiers/dfthcsos/scoreinfra/circuits.py: circuit k = XOR oracle f_k(a) = batch_k ^ batch_{k-1};
+J=5, brot=7, selection exactly 11 qubits; Z_POW banned; HMR corrections via Z/CZ-if-bit; cost =
+mean toffoli-like per shot over forward+reverse. kickmix km.Circuit.from_file parses areeb .kmb directly
+(k0: 48121 instr, 244 CCX, 37406 CX, 6829 CZ, 3482 Z, 147 HMR, 13 X; sum over 15 circuits = 3220/pass = 6440 T ✓).
+1. VALUE-LEVEL CSE: extracted all 244 CCX control/values per circuit (loader_extract.py, /tmp/ld_k*.npz).
+   ALL 244 value vectors per circuit DISTINCT -> zero CSE slack. Areeb's loader is value-tight.
+2. DEPENDENCY-AWARE REMOVAL (loader_plan.py): kept-subset feasibility = controls of kept steps in
+   span(A,1,prior kept) + outputs in span(all kept). Greedy backward removal: 244 -> keep 244 (ZERO removable).
+   His dependency chain is rigid; no subset smaller works with HIS intermediate set.
+3. RANK BOUND: outputs' GF(2) span rank = 35/circuit, +address-linear 46 -> AND-count lower bound 35/circuit
+   (525 total vs areeb 3220). BUT achievable requires beating the AND-closure constraint.
+4. AND-CLOSURE GREEDY (loader_synth.py): from scratch (12 free vectors), greedy product selection;
+   residual rank stuck at ~25+ after 10 steps, 60s/step — products of span elements don't close the gap
+   cheaply. Raw-basis ANF (zero-extension) union = 2036 monomials, chain cost 9217 — far worse than 244.
+   areeb's evolving-basis + feedback construction is FAR better than naive ANF; closing 35-vs-244 needs a
+   genuine program-synthesis breakthrough (extension freedom 829 points + GL(11,2) basis search) — open research.
+5. CORRECTED EARLIER CLAIM: outputs are NOT degree<=2 in raw address bits. The "35/35 bits fit deg<=2"
+   result was an RREF bug (pivot landed on the augmented column, false consistency). Proper rank test:
+   rank([F|t]) = rank(F)+1 for ALL 35 bits of ALL 15 circuits (rank V2 = 65 on the 1219-domain).
+   Every output = deg-2 base + higher-degree corrections (areeb's feedback trail).
+CONCLUSION: chem loader (6440 T, 50% of chem T) is areeb-tight; no quick splicing win. Remaining routes:
+  (a) deep program synthesis (open research, uncertain), (b) invsqrt algorithm replacement (36q NR phasing,
+  score = Q*C, tol 2^-24/sqrt(x) relative — real algorithmic optimization, tractable but days),
+  (c) dqi loader structure (691947 bits, 4165 regs — str() OOMs; needs chunked analysis).
+Tools committed: loader_extract/loader_plan/loader_synth/loader_poly2/loader_reuse/probe_poly2/config_opt.
