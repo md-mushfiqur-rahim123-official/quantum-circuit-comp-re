@@ -347,3 +347,11 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - Implication: S copied to workspace via CX (free); whole decoder = 75 GF(2^12) variables. Maska/classical mbuc read via CX/CZ too.
 - v3 design wall identified honestly: branch-free static BM at n=70 costs delta 154k + update 309k (static loops) — m-shift is data-dependent so physical rotation needs controlled rotation (~88k+); naive totals 450-600k > areeb 318k. His EEA/BM must be structurally leaner.
 - DECISIVE NEXT MOVE: simulate areeb's dqi.kmx classically on known-error inputs (kickmix sim ~6e10 inst/s vs his 132M ops = instant) and WATCH the 75 registers — empirically extract his algorithm (LFSR states, Lambda, sweep structure) instead of guessing.
+
+## [Dec 19 08:30 UTC] AREEB CIRCUIT FULLY LOADED + EMPIRICAL PIPELINE BUILT (0.15s/shot!)
+- km.Circuit.from_file('/tmp/dqi.kmx'): 13.7s load, Q=900, bits=691,947, T=318,871 EXACT. Full 4-shot sim in 0.6s: phase CORRECT, S restored.
+- TRUE structure (an7.py, qubit-level census, supersedes earlier reg.bit misread): ALL 312,167 CCX are QUANTUM CCX on the 840 S-qubits + 60 ancilla qubits = 75 registers x 12 bits total. Decoder computes IN the S registers themselves and uncomputes back (S-restore). Masks = classical bits, feed via conditional ops. NO INFO_TAGs in kmx.
+- Circuit line map: lines 0-82.3M = classical BIT_INVERT mask preprocessing (FREE, 0 Toffoli); 82.3M-132.1M = decode. T by stage: 82.3-85M: 13.6k (setup) | 85-95M: 78k (main algebra = ~1,240 mul-equivalents ~= Sigma-L of BM!) | 95-110M: 107k | 110-125M: 82k | 125M-end: 37.5k (cleanup).
+- Prefix snapshot harness (/tmp/peek3.py): head -n L kmx -> prefix circuit -> known-error shot -> dump S0-69+ancilla. Snapshots: 85M: sparse startup (t=1: only S55,S68,S69 + anc); 95M/110M: ALL 70 S regs dense random-looking (transformed domain); 125M: dissolving (cleanup). Simple position-shift hypothesis for 95M state REJECTED (checked d in [0,4096)).
+- Ancilla reg often holds 2304=0x900 early (constant marker?).
+- NEXT: differential probing of the 85-95M stage (the 78k main algebra): vary t/pos/vals, identify the map; then 95-110M stage. EEA hypothesis fits stage sizes.
