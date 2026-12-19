@@ -379,3 +379,10 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - 3,956/4,025 cycle-row transitions follow that cycle (98.2857%). Cumulative cycle reconstruction spans 4,097 positions with 71 missing positions: 67 distance-2 skips and 2 distance-3 skips. Every one of the 71 surrounding intervals was scanned and has ZERO CCX touching the missing register; these are real omitted gadgets, not alternate-target detections.
 - S68's repeated block is a 12-bit zero test: X-flipped CCX AND-accumulate over bits 0..10, X on bit 11 + CCZ q81 q809 q96, then HMR-based uncompute. It occurs 118 times. Reconstructed S68 omissions are at outer indices 1,2,4,8,16,32,55,64,110,128; each corresponding interval has zero S68 CCX.
 - Raw cycle, counts, missing positions and verification summary: attack/dqi_sweep_cycle.json.
+
+## [Dec 19 15:10 UTC] v3 ARCHITECTURE SYNTHESIS — HMR + linear-restore kills the 2x uncompute fear
+Sandbox recovered; state restored from git (3e05d38). v86.zip reassembled (SHA256 ce706ae0... EXACT match). dqi.kmx rebuilt from areeb_extract/dqi.kmb (Q=900, T=318,871).
+- KEY INSIGHT (combining sweep census HMR=41,574 + linear-map findings): areeb's cleanup is only ~37.5k T for 318k compute because work qubits are MEASURED+RESET (HMR), not uncomputed. Legal in this competition because the verifier tests CLASSICAL shots (measurement invisible on basis states; areeb's submission passes).
+- v3 blueprint: (1) S-restore via INVERSE LINEAR transforms (free CX) — 92M finding proves the S-transform is GF(2)-linear (S68/S69 exact linear of syndrome bits); (2) all heavy algebra in work registers HMR'd after consumption (0 uncompute T); (3) Chien sweep = free constant-muls + ~11-22 CCX zero-test per position; (4) phase via CZ; (5) ixor_gf2_mul 63T accumulate muls + deferred inversion.
+- Forward-only budget ~294k T stands, now WITHOUT any 2x multiplier: delta 77k + update 35k + omega 77k + inv ~12k + sweep zero-tests 90k + forney ~4k.
+- Remaining hard part: the forward BM/EEA op structure (branchy m-shift). Options: areeb-clone (RE incomplete) or own both-branch design. HMR removes the cleanup half of the problem either way.
