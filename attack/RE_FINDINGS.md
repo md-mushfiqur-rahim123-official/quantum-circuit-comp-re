@@ -177,3 +177,45 @@ compare against areeb's per-position cost; then liveness for Q; then conditioned
 - kmx dump: /tmp/dqi.kmx (2.9GB, rebuildable: PYTHONPATH=comp/kickmix kickmix to_file kmx, 41s).
 - Session tools for dqi live inline in session logs; formalize into attack/dqi_*.py next session.
 VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M instructions.
+
+## [Dec 19 night+] DQI CONTRACT FULLY DECODED (verifier source read end-to-end)
+- TASK IS A PHASE ORACLE, not a decode-output circuit. Per shot the verifier WRITES:
+  S0..S69 (quantum qubits) = syndrome of sampled error e (weight k in 0..35, prob w_k^2,
+  mean k~17.4), E0..E4094 (CLASSICAL bits b) = M_j field elements. Circuit must:
+  (1) restore S exactly, (2) return every other qubit to |0>, (3) apply global phase
+  (-1)^sum_j popcount(e_j & M_j). Z_POW banned. eps gate: 0 errors in 102,400 shots.
+- So the circuit must DECODE e from S (reversible RS decode in superposition), compute the
+  masked parity with CLASSICAL M, apply phase, and uncompute. This is why 312k CCX exist.
+- Reference implementation = Proos-Zalka reversible EEA RS decoder (dqi_reference_circuit.py,
+  647 lines): synchronized EEA, n_iters division rounds, GF(2^12) multiply-add on poly regs,
+  degree/metadata counters, halting counter, Chien-style evaluator alignment. Areeb = optimized
+  version of the same family.
+- SCORE = R(eps_plus) * Q^2 * T. Q = circuit.num_qubits = 900 (840 S + 60 ancilla).
+  T = MEAN toffoli-like/shot = 318,871 = static CCX(312,167)+CCZ(6,704) — CONDITIONED GATES
+  ALL FIRE on an average shot (earlier '34% fire' was wrong: 936,501 was a different static
+  census incl. other ops). Conditioned blocks (49,037 CCX inside PUSH/POP) are NOT a skipping
+  lever on average; they exist for correctness structure.
+- MEASURED NEGATIVES (machines, not guesses):
+  * Zero CCX/CX touch S-register qubits as CCX operands: ALL 318,871 toffoli targets/controls
+    are on classical-bit registers; targets concentrate on 75 workspace bit-regs (E0..E~74);
+    remaining 4020 E regs are control-only (loaded M_j values via 1.41M 'CX q if b' + 5586 X-if-b).
+  * Qubit census: all 900 qubits used, none deletable. Ancilla liveness (q840..q899): ALL 60
+    live across the whole decode region (82.3M-132.1M) — no interval merge, Q=900 packed.
+    Q reduction requires a decoder rewrite with fewer concurrent work qubits (each qubit = -0.22%).
+  * Adjacent-cancel peephole (same CCX/CCZ twice with no intervening touch of its 3 operands,
+    swapped-control included): 0 pairs in 132M instructions. Areeb's netlist is clean.
+  * CCX operand motifs (bit-triple + reg-offset): 186,833 distinct over 316,867 ops; top motif
+    only 344x — NO cross-register template repetition at this granularity. Triangular min-E
+    histogram earlier = accumulation schedule, not a repeated-cell structure.
+- WHERE THE T actually goes: 318,871 ~= Proos-Zalka EEA over n=70 syndromes: ~70 division
+  rounds x GF(2^12) variable-variable multiply-add chains. Beating it = cheaper reversible
+  decoder (algorithmic), not local optimization.
+- LEVER MATH (honest): gm = (prod ratios)^(1/3). 34 needs gm x1.0106 -> dqi alone must give
+  x1.0321 (T or Q^2 -3.2%). #1 needs gm x1.0942 -> dqi alone x1.31 (NOT enough alone; chem +
+  invsqrt closed -> #1 needs new algorithmic breakthroughs on those too).
+- Paths ranked: (a) decoder rewrite with fewer ancillas (Q 900->860 = -8.8% dqi, biggest single
+  lever, research-scale); (b) cheaper EEA inner loop (variable x constant multiply instead of
+  var x var where algebra allows); (c) acceptance-test structure of the MBUC (M_j classical,
+  phase linear in e) — maybe compute phase DURING decode to skip the separate evaluator pass.
+- Tools committed: attack/dqi_E_scan.py (register-map + stream census), /tmp/ccx_all.txt
+  (318,871 CCX with reg.bit operands, rebuildable).
