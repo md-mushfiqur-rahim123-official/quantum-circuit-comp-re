@@ -355,3 +355,10 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - Prefix snapshot harness (/tmp/peek3.py): head -n L kmx -> prefix circuit -> known-error shot -> dump S0-69+ancilla. Snapshots: 85M: sparse startup (t=1: only S55,S68,S69 + anc); 95M/110M: ALL 70 S regs dense random-looking (transformed domain); 125M: dissolving (cleanup). Simple position-shift hypothesis for 95M state REJECTED (checked d in [0,4096)).
 - Ancilla reg often holds 2304=0x900 early (constant marker?).
 - NEXT: differential probing of the 85-95M stage (the 78k main algebra): vary t/pos/vals, identify the map; then 95-110M stage. EEA hypothesis fits stage sizes.
+
+## [Dec 19 09:20 UTC] CCX density map + sweep anatomy (areeb dqi)
+- an8.py full density (0.5M-line buckets): 86-89M LOW (~900/bucket) | 89-92M bursts | **92-93M SPIKE 30.8k** | 93-98.5M taper w/ 96.5-97.5M spike (22k) | **98.5-99.5M ZERO-CCX gap** (phase boundary!) | 99.5-105.5M UNIFORM ~4,100/bucket = Chien sweep (~12 CCX/position) | 105.5-119.5M variable (114-115M spike 16.3k) | 119.5-122M tiny (96/bucket) | 122.5-130.5M rising + spikes | tail cleanup.
+- 99M prefix (algebra complete, pre-sweep): ALL 70 S regs dense, NONLINEAR in val (A^B != D probe), NOT a diagonal scaling of syndrome. Lambda not visible directly — state is a transform.
+- Sweep anatomy (line 100.01M+): repeating 10-CCX chains, period ~447 lines, each CCX = CCX(anc_bit, S68_bit -> next anc bit); first CCX has BOTH controls in S68 (bit-pair product). = GF(2^12) multiply-gadget fragments ON S68 — S68 is the sweep's main work register. Ancilla qubits = gadget temps.
+- Toolkit now: any prefix snapshot + differential probes + full-circuit sim (0.15s/shot).
+- NEXT: (a) snapshot at 92M/96.5M/99M/114M boundaries; (b) identify what the 92M spike computes (30.8k T = ~489 muls); (c) trace S68 through the sweep = the evaluation polynomial.
