@@ -50,3 +50,7 @@
   `ticket.append` RETURNS a new Kmb (does not mutate) — ignoring the return silently writes
   the original file back.
 - Stop rule: two re-rolls in a row below baseline → stop spending tickets.
+- vibe5 (ref 60125516): COMPLETE, public score **33.59182** — drew the full −0.051 of an
+  extra failure. SECOND re-roll in a row below baseline → STOP RULE TRIGGERED: no more
+  re-roll tickets. LB best 33.64319 stands. Final tally: 2 errors (vibe1/2), 3 scored
+  (vibe4 33.64311, vibe5 33.59182, both below v86's 33.64319); 4 submission slots spent.
