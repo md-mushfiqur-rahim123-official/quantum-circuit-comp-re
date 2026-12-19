@@ -165,3 +165,15 @@ Next frontier: dqi (900 circuits, 691947 bits, 4165 regs — str() OOMs; needs c
 - kmx dump at /tmp/dqi.kmx (2.9GB) for streaming analysis; per-register census scripts inline in session.
 NEXT: extract per-position boolean membership function f(M_j) (12->1 bit), find minimal circuit,
 compare against areeb's per-position cost; then liveness for Q; then conditioned-block restructuring.
+
+## [Dec 19 end] DQI structural map (session close)
+- Block scan: first 20M instructions touch ZERO E-registers (pure S/workspace phase); ALL 312k CCX
+  live in the last 40% of the 132M-instruction stream (deciles 6-9).
+- CCX min-E histogram: E0-9: 174,130 / E10-19: 55,406 / E20-29: 36,693 / ... / E60+: ~3,300 —
+  TRIANGULAR decay = Reed-Solomon parity signature S_i = sum_j e_j alpha^((i+1)j).
+- Working hypothesis: areeb processes syndrome-position pairs in a triangular schedule with heavy
+  conditional gating; per-pair logic is GF(2^12) membership/parity, NOT random boolean — an
+  algebraically-aware rewrite (shared membership circuits, factored parity) is the attack vector.
+- kmx dump: /tmp/dqi.kmx (2.9GB, rebuildable: PYTHONPATH=comp/kickmix kickmix to_file kmx, 41s).
+- Session tools for dqi live inline in session logs; formalize into attack/dqi_*.py next session.
+VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M instructions.
