@@ -97,3 +97,12 @@ Our route: (1) find compact XOR-of-products reps for tables (CSE/Espresso-style)
   Any u2 change => new circuits => synthesizer (term-space scheduler) is on critical path.
 - Gate check math: verifier computes gates from QUANTIZED angle_words only (U in npz is
   dequantized echo). aw range [0,127], brot=7, theta=word/64.
+
+## [Dec 19 03:05 UTC] gate_joint C=44 basin result + C=45 attack started
+- C=44 from deep_reopt basin, 14 rounds K-escalation: FINAL le=47.2664, e1=0.01883 (pass),
+  e2=0.03485 (stuck), Eg=3.9174 (pinned at floor). L-BFGS converged rd10-13 frozen.
+- Basin Pareto frontier: (e2=0.018, le=54.4) <-> (e2=0.035, le=47.3). At gate e2<0.0195 this
+  basin needs le~54 — C=44 LOSES to areeb (46.86) in this basin. C-reduction alone is NOT a lever.
+- C=45 attack running: gate_joint from areeb's exact point (le=46.8622, e1=e2=0.0200).
+  If a direction reduces le with e1,e2 brought under 0.0195 -> submittable win (needs new circuits).
+- gate_ckpt naming now per-C (gate_ckpt_C{C}.npz).

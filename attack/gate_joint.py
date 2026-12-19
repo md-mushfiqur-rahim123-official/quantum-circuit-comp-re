@@ -175,7 +175,7 @@ def main():
         print(f'{time.strftime("%H:%M:%S")} rd{rd} K={K:.0e}: le={o["le"]:.4f} Lam={o["Lam"]:.3f} '
               f'e1={o["err1"]:.5f} e2={o["err2"]:.5f} Eg={o["E_gap"]:.4f} ({time.time()-t0:.0f}s)',
               file=LOG, flush=True)
-        np.savez('/workspace/quantum/gate_ckpt.npz', w=W0, wB=WB0, u2=U0, C=C)
+        np.savez(f'/workspace/quantum/gate_ckpt_C{C}.npz', w=W0, wB=WB0, u2=U0, C=C)
         rw = minimize(objective, x, args=(K,), jac=True, method='L-BFGS-B',
                       options={'maxiter': 300, 'maxcor': 30, 'ftol': 1e-16, 'gtol': 0})
         x = rw.x
