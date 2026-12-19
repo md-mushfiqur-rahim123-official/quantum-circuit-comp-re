@@ -297,3 +297,21 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
      products), branch-prune; target T < 309k (=areeb x1.0321) and Q <= 900.
 - S6E12 side quest status: quota 5/5 used today (Dec 19), best 0.83913, gold NOT reached.
   Watchdog alive, sleeping 10-min cycles.
+
+## [Dec 19 05:00] OUR OWN DECODER v0.1 — VERIFIER PASS (first blood!)
+- attack/our_decoder_tiny.py: built from scratch (no reference code), tiny instance (m=3,n=2,deg=2):
+  Q=24, T=12, ops=237 -> verify_submission_dqi PASS, 0 value/phase errors, 1024 shots.
+  Reference at same size: Q=75, T=9,582 -> our v0.1 is 798x cheaper in T, 3.1x in Q.
+- Design (all-linear decode + zero-T phase): per position j: d_j = S1 ^ a^j*S0 (free CX nets),
+  p_j = [d_j==0] (flip_if_equal), w_j = a^-j*S0 (free), g_j = <M_j,w_j> parity (free
+  classical-controlled CX), phase = CZ(p_j, g_j) — CZ is NOT toffoli-like. Uncompute reverse.
+  k=0 shots auto-handle (p all 1 but w=0 -> g=0 -> no-op).
+- KEY BUILDER FACTS learned: gf2_imul(const) = free CNOT/SWAP in-place; gf2_iadd(offset,
+  control=classical bit) = free 'CX if b'; init_and/del_and = 1 CCX + free HMR-based clear;
+  init_gf2_inverse_with_scaffold + del_..._with_scaffold = inverse with ZERO uncompute toffoli;
+  cz() accepts km.b legs (conditioned phasing); neg_if(b) = direct phase write.
+- NEXT (locked): scale path = BM machine. l errors: C,B polynomials in quantum (fit inside S
+  regs), measured degrees => classical control (free), discrepancy = var-var GF multiplies
+  (the real T), Chien/Forney per position with gf2_phase_by_product (zero T) under classical
+  condition on measured locator pieces. Milestones: (31,6,5) PASS beat 43,843 -> (127,14,7)
+  beat 170,256 -> (4095,70,12) beat areeb 318,871.
