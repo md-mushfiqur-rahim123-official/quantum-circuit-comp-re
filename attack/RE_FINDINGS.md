@@ -372,3 +372,10 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - 105.5M prefix: S68 was position-only in the tested value matrix, but no fixed affine map of alpha^p or alpha^-p fit held-out positions (5/5 failures for each tested form).
 - 114.5M prefix: bits S6.10, S16.5, S38.7 are exact LINEAR functions with nonzero masks: 0/64 held-out mismatches and 0/7 additional direct-case mismatches. Their common input support is the odd-indexed 16-register set complementary to the 92M S69 even support; union with that even set equals the 92M S68 32-register support.
 - 93M and 105.5M recovery found no nonzero linear/affine bit maps on the tested valid shots; several other bits were constant-zero on those shots only. No universal constant claim is made.
+
+## [Dec 19 sweep census] 32-register zero-test cycle — machine-verified
+- Full 99.5M-105.5M sweep operation census: CCX=47,347, CCZ=4,201, HMR=41,574, PUSH_CONDITION=54,592, POP_CONDITION=54,592. Earlier “S68 is the main sweep register” is superseded: S68 is one of 32 work registers in the cycle.
+- Added attack/tools/sweep_chain_census.py. It scans CCX chain starts targeting ancilla q30: 4,027 starts and 34 distinct control pairs. The dominant successor graph derives a 32-node cycle: S32,S33,S28,S29,S24,S25,S20,S21,S16,S17,S12,S13,S8,S9,S68,A,S64,S65,S60,S61,S56,S57,S52,S53,S48,S49,S44,S45,S40,S41,S36,S37 (A = 12-bit ancilla work register).
+- 3,956/4,025 cycle-row transitions follow that cycle (98.2857%). Cumulative cycle reconstruction spans 4,097 positions with 71 missing positions: 67 distance-2 skips and 2 distance-3 skips. Every one of the 71 surrounding intervals was scanned and has ZERO CCX touching the missing register; these are real omitted gadgets, not alternate-target detections.
+- S68's repeated block is a 12-bit zero test: X-flipped CCX AND-accumulate over bits 0..10, X on bit 11 + CCZ q81 q809 q96, then HMR-based uncompute. It occurs 118 times. Reconstructed S68 omissions are at outer indices 1,2,4,8,16,32,55,64,110,128; each corresponding interval has zero S68 CCX.
+- Raw cycle, counts, missing positions and verification summary: attack/dqi_sweep_cycle.json.

@@ -1,0 +1,700 @@
+{
+  "circuit": "/tmp/dqi.kmx",
+  "line_range": [
+    99500000,
+    105500000
+  ],
+  "chain_starts": 4027,
+  "unique_control_pairs": 34,
+  "register_counts": {
+    "A": 128,
+    "S65": 126,
+    "S61": 128,
+    "S56": 127,
+    "S57": 127,
+    "S53": 128,
+    "S48": 127,
+    "S49": 124,
+    "S44": 125,
+    "S45": 127,
+    "S40": 123,
+    "S41": 127,
+    "S37": 126,
+    "S32": 128,
+    "S33": 128,
+    "S28": 127,
+    "S29": 126,
+    "S24": 125,
+    "S25": 124,
+    "S20": 124,
+    "S21": 128,
+    "S16": 126,
+    "S17": 126,
+    "S12": 126,
+    "S13": 125,
+    "S8": 127,
+    "S9": 126,
+    "S64": 124,
+    "S60": 125,
+    "S52": 126,
+    "S36": 124,
+    "S68": 118,
+    "S0": 1
+  },
+  "top_transitions": [
+    {
+      "from": "S32",
+      "to": "S33",
+      "count": 128
+    },
+    {
+      "from": "S61",
+      "to": "S56",
+      "count": 127
+    },
+    {
+      "from": "S53",
+      "to": "S48",
+      "count": 127
+    },
+    {
+      "from": "S33",
+      "to": "S28",
+      "count": 127
+    },
+    {
+      "from": "S56",
+      "to": "S57",
+      "count": 126
+    },
+    {
+      "from": "S37",
+      "to": "S32",
+      "count": 126
+    },
+    {
+      "from": "S21",
+      "to": "S16",
+      "count": 126
+    },
+    {
+      "from": "S52",
+      "to": "S53",
+      "count": 126
+    },
+    {
+      "from": "S28",
+      "to": "S29",
+      "count": 125
+    },
+    {
+      "from": "S8",
+      "to": "S9",
+      "count": 125
+    },
+    {
+      "from": "S60",
+      "to": "S61",
+      "count": 125
+    },
+    {
+      "from": "S57",
+      "to": "S52",
+      "count": 125
+    },
+    {
+      "from": "S44",
+      "to": "S45",
+      "count": 124
+    },
+    {
+      "from": "S20",
+      "to": "S21",
+      "count": 124
+    },
+    {
+      "from": "S16",
+      "to": "S17",
+      "count": 124
+    },
+    {
+      "from": "S17",
+      "to": "S12",
+      "count": 124
+    },
+    {
+      "from": "S12",
+      "to": "S13",
+      "count": 124
+    },
+    {
+      "from": "S13",
+      "to": "S8",
+      "count": 124
+    },
+    {
+      "from": "S48",
+      "to": "S49",
+      "count": 123
+    },
+    {
+      "from": "S29",
+      "to": "S24",
+      "count": 123
+    },
+    {
+      "from": "A",
+      "to": "S64",
+      "count": 123
+    },
+    {
+      "from": "S64",
+      "to": "S65",
+      "count": 123
+    },
+    {
+      "from": "S65",
+      "to": "S60",
+      "count": 123
+    },
+    {
+      "from": "S41",
+      "to": "S36",
+      "count": 123
+    },
+    {
+      "from": "S45",
+      "to": "S40",
+      "count": 122
+    },
+    {
+      "from": "S40",
+      "to": "S41",
+      "count": 122
+    },
+    {
+      "from": "S36",
+      "to": "S37",
+      "count": 122
+    },
+    {
+      "from": "S49",
+      "to": "S44",
+      "count": 121
+    },
+    {
+      "from": "S24",
+      "to": "S25",
+      "count": 121
+    },
+    {
+      "from": "S25",
+      "to": "S20",
+      "count": 120
+    },
+    {
+      "from": "S68",
+      "to": "A",
+      "count": 117
+    },
+    {
+      "from": "S9",
+      "to": "S68",
+      "count": 116
+    },
+    {
+      "from": "S9",
+      "to": "A",
+      "count": 10
+    },
+    {
+      "from": "S45",
+      "to": "S41",
+      "count": 5
+    },
+    {
+      "from": "S41",
+      "to": "S37",
+      "count": 4
+    },
+    {
+      "from": "S24",
+      "to": "S20",
+      "count": 4
+    },
+    {
+      "from": "S48",
+      "to": "S44",
+      "count": 4
+    },
+    {
+      "from": "S25",
+      "to": "S21",
+      "count": 4
+    },
+    {
+      "from": "A",
+      "to": "S65",
+      "count": 3
+    },
+    {
+      "from": "S65",
+      "to": "S61",
+      "count": 3
+    }
+  ],
+  "cycle": [
+    "S32",
+    "S33",
+    "S28",
+    "S29",
+    "S24",
+    "S25",
+    "S20",
+    "S21",
+    "S16",
+    "S17",
+    "S12",
+    "S13",
+    "S8",
+    "S9",
+    "S68",
+    "A",
+    "S64",
+    "S65",
+    "S60",
+    "S61",
+    "S56",
+    "S57",
+    "S52",
+    "S53",
+    "S48",
+    "S49",
+    "S44",
+    "S45",
+    "S40",
+    "S41",
+    "S36",
+    "S37"
+  ],
+  "cycle_length": 32,
+  "cycle_follow_transitions": 3956,
+  "cycle_follow_rate": 0.9828571428571429,
+  "outliers": [
+    [
+      104778997,
+      "S0",
+      636,
+      308
+    ]
+  ],
+  "absolute_span": 4097,
+  "skip_distances": {
+    "2": 67,
+    "1": 3956,
+    "3": 2
+  },
+  "missing_positions": [
+    {
+      "absolute": 16,
+      "outer": 0,
+      "register": "S64"
+    },
+    {
+      "absolute": 18,
+      "outer": 0,
+      "register": "S60"
+    },
+    {
+      "absolute": 22,
+      "outer": 0,
+      "register": "S52"
+    },
+    {
+      "absolute": 30,
+      "outer": 0,
+      "register": "S36"
+    },
+    {
+      "absolute": 46,
+      "outer": 1,
+      "register": "S68"
+    },
+    {
+      "absolute": 69,
+      "outer": 2,
+      "register": "S25"
+    },
+    {
+      "absolute": 78,
+      "outer": 2,
+      "register": "S68"
+    },
+    {
+      "absolute": 124,
+      "outer": 3,
+      "register": "S40"
+    },
+    {
+      "absolute": 142,
+      "outer": 4,
+      "register": "S68"
+    },
+    {
+      "absolute": 227,
+      "outer": 7,
+      "register": "S29"
+    },
+    {
+      "absolute": 234,
+      "outer": 7,
+      "register": "S12"
+    },
+    {
+      "absolute": 249,
+      "outer": 7,
+      "register": "S49"
+    },
+    {
+      "absolute": 270,
+      "outer": 8,
+      "register": "S68"
+    },
+    {
+      "absolute": 297,
+      "outer": 9,
+      "register": "S17"
+    },
+    {
+      "absolute": 301,
+      "outer": 9,
+      "register": "S9"
+    },
+    {
+      "absolute": 361,
+      "outer": 11,
+      "register": "S17"
+    },
+    {
+      "absolute": 440,
+      "outer": 13,
+      "register": "S48"
+    },
+    {
+      "absolute": 454,
+      "outer": 14,
+      "register": "S20"
+    },
+    {
+      "absolute": 484,
+      "outer": 15,
+      "register": "S24"
+    },
+    {
+      "absolute": 526,
+      "outer": 16,
+      "register": "S68"
+    },
+    {
+      "absolute": 580,
+      "outer": 18,
+      "register": "S24"
+    },
+    {
+      "absolute": 588,
+      "outer": 18,
+      "register": "S8"
+    },
+    {
+      "absolute": 703,
+      "outer": 21,
+      "register": "S37"
+    },
+    {
+      "absolute": 708,
+      "outer": 22,
+      "register": "S24"
+    },
+    {
+      "absolute": 866,
+      "outer": 27,
+      "register": "S28"
+    },
+    {
+      "absolute": 894,
+      "outer": 27,
+      "register": "S36"
+    },
+    {
+      "absolute": 911,
+      "outer": 28,
+      "register": "A"
+    },
+    {
+      "absolute": 954,
+      "outer": 29,
+      "register": "S44"
+    },
+    {
+      "absolute": 1038,
+      "outer": 32,
+      "register": "S68"
+    },
+    {
+      "absolute": 1093,
+      "outer": 34,
+      "register": "S25"
+    },
+    {
+      "absolute": 1146,
+      "outer": 35,
+      "register": "S44"
+    },
+    {
+      "absolute": 1162,
+      "outer": 36,
+      "register": "S12"
+    },
+    {
+      "absolute": 1163,
+      "outer": 36,
+      "register": "S13"
+    },
+    {
+      "absolute": 1349,
+      "outer": 42,
+      "register": "S25"
+    },
+    {
+      "absolute": 1392,
+      "outer": 43,
+      "register": "S64"
+    },
+    {
+      "absolute": 1393,
+      "outer": 43,
+      "register": "S65"
+    },
+    {
+      "absolute": 1397,
+      "outer": 43,
+      "register": "S57"
+    },
+    {
+      "absolute": 1402,
+      "outer": 43,
+      "register": "S44"
+    },
+    {
+      "absolute": 1413,
+      "outer": 44,
+      "register": "S25"
+    },
+    {
+      "absolute": 1611,
+      "outer": 50,
+      "register": "S13"
+    },
+    {
+      "absolute": 1718,
+      "outer": 53,
+      "register": "S52"
+    },
+    {
+      "absolute": 1774,
+      "outer": 55,
+      "register": "S68"
+    },
+    {
+      "absolute": 1808,
+      "outer": 56,
+      "register": "S64"
+    },
+    {
+      "absolute": 1823,
+      "outer": 56,
+      "register": "S37"
+    },
+    {
+      "absolute": 1894,
+      "outer": 59,
+      "register": "S20"
+    },
+    {
+      "absolute": 2062,
+      "outer": 64,
+      "register": "S68"
+    },
+    {
+      "absolute": 2093,
+      "outer": 65,
+      "register": "S9"
+    },
+    {
+      "absolute": 2172,
+      "outer": 67,
+      "register": "S40"
+    },
+    {
+      "absolute": 2278,
+      "outer": 71,
+      "register": "S20"
+    },
+    {
+      "absolute": 2310,
+      "outer": 72,
+      "register": "S20"
+    },
+    {
+      "absolute": 2312,
+      "outer": 72,
+      "register": "S16"
+    },
+    {
+      "absolute": 2363,
+      "outer": 73,
+      "register": "S45"
+    },
+    {
+      "absolute": 2499,
+      "outer": 78,
+      "register": "S29"
+    },
+    {
+      "absolute": 2649,
+      "outer": 82,
+      "register": "S49"
+    },
+    {
+      "absolute": 2684,
+      "outer": 83,
+      "register": "S40"
+    },
+    {
+      "absolute": 2770,
+      "outer": 86,
+      "register": "S60"
+    },
+    {
+      "absolute": 2772,
+      "outer": 86,
+      "register": "S56"
+    },
+    {
+      "absolute": 2780,
+      "outer": 86,
+      "register": "S40"
+    },
+    {
+      "absolute": 2812,
+      "outer": 87,
+      "register": "S40"
+    },
+    {
+      "absolute": 2937,
+      "outer": 91,
+      "register": "S49"
+    },
+    {
+      "absolute": 3083,
+      "outer": 96,
+      "register": "S13"
+    },
+    {
+      "absolute": 3208,
+      "outer": 100,
+      "register": "S16"
+    },
+    {
+      "absolute": 3261,
+      "outer": 101,
+      "register": "S41"
+    },
+    {
+      "absolute": 3313,
+      "outer": 103,
+      "register": "S65"
+    },
+    {
+      "absolute": 3422,
+      "outer": 106,
+      "register": "S36"
+    },
+    {
+      "absolute": 3481,
+      "outer": 108,
+      "register": "S49"
+    },
+    {
+      "absolute": 3534,
+      "outer": 110,
+      "register": "S68"
+    },
+    {
+      "absolute": 3602,
+      "outer": 112,
+      "register": "S60"
+    },
+    {
+      "absolute": 3632,
+      "outer": 113,
+      "register": "S64"
+    },
+    {
+      "absolute": 3774,
+      "outer": 117,
+      "register": "S36"
+    },
+    {
+      "absolute": 4110,
+      "outer": 128,
+      "register": "S68"
+    }
+  ],
+  "missing_by_register": {
+    "S64": 4,
+    "S60": 3,
+    "S52": 2,
+    "S36": 4,
+    "S68": 10,
+    "S25": 4,
+    "S40": 5,
+    "S29": 2,
+    "S12": 2,
+    "S49": 4,
+    "S17": 2,
+    "S9": 2,
+    "S48": 1,
+    "S20": 4,
+    "S24": 3,
+    "S8": 1,
+    "S37": 2,
+    "S28": 1,
+    "A": 1,
+    "S44": 3,
+    "S13": 3,
+    "S65": 2,
+    "S57": 1,
+    "S16": 2,
+    "S45": 1,
+    "S56": 1,
+    "S41": 1
+  },
+  "skip_interval_verification": {
+    "method": "For every missing cycle position, the surrounding chain-start line interval was scanned for any CCX touching the missing register physical qubits.",
+    "zero_ccx_intervals": 71,
+    "nonzero_ccx_intervals": 0,
+    "S68_missing_outer_indices": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      55,
+      64,
+      110,
+      128
+    ]
+  }
+}
