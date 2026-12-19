@@ -341,3 +341,9 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - Remaining risk: BM is branchy (data-dependent L-update) -> reversible needs both-branch + conditional logic; delta register final cleanup trivial. omega poly could also be replaced by Euclid byproduct if omega build overruns.
 - Test 2 in dirty_mul 'FAIL' is a test-expectation bug (A*B^B*A cancels = correct); not a defect.
 - NEXT: build our_decoder_v3 = full reversible BM (both-branch), ixor-based, deferred inversion; validate on (31,6,5) & (63,10,6) via verifier, then (4095,70,12) T-count projection.
+
+## [Dec 19 07:40 UTC] areeb census: ALL 312k CCX inside 75 regs (=Q=900 exactly); S-regs Toffoli-untouched
+- an5.py: ZERO CCX ops have S-register (r0-69) as control or target; ZERO targets >144. Entire Toffoli budget in regs 70-144 = 75x12 = 900 qubits = his Q=900 EXACTLY.
+- Implication: S copied to workspace via CX (free); whole decoder = 75 GF(2^12) variables. Maska/classical mbuc read via CX/CZ too.
+- v3 design wall identified honestly: branch-free static BM at n=70 costs delta 154k + update 309k (static loops) — m-shift is data-dependent so physical rotation needs controlled rotation (~88k+); naive totals 450-600k > areeb 318k. His EEA/BM must be structurally leaner.
+- DECISIVE NEXT MOVE: simulate areeb's dqi.kmx classically on known-error inputs (kickmix sim ~6e10 inst/s vs his 132M ops = instant) and WATCH the 75 registers — empirically extract his algorithm (LFSR states, Lambda, sweep structure) instead of guessing.
