@@ -1,0 +1,4 @@
+block refit C=20 start err2=4.439235
+13:03:15 round0: w-iters=250 err2=0.228274 | u-iters=100 err2=0.197996 (426s)
+13:10:28 round1: w-iters=250 err2=0.183663 | u-iters=100 err2=0.177617 (858s)
+13:17:36 round2: w-iters=250 err2=0.171630 | u-iters=100 err2=0.168239 (1286s)
