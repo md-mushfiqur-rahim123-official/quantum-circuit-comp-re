@@ -324,3 +324,11 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - Verifier contract confirmed (verify_submission_dqi.py:370-392): val_err = S-registers diff OR junk ancillas; phase_err = phase-flip XOR expected parity(vals & mbuc[pos]); mbuc written as CLASSICAL bits pre-run. Phase part = parity of AND-sum => CZ(e_j[b], M_j[b]) pairs, ~free once e_j computed transiently.
 - Budget: areeb T=318,871; we need <309k T => ~3.2% fewer muls (10k CCX = ~158 muls) OR fewer CCX per gadget.
 - OUR PATH: BM from S (cascade v2 already passes small cases) + Chien sweep w/ free constant-muls + CZ phase. Classical op-count study next; target <=4,700 muls.
+
+## [Dec 19 06:15 UTC] CLASSICAL DECODER PIPELINE VALIDATED 40/40 + cost model (bm_count.py)
+- attack/bm_count.py: BM + Chien sweep + Forney on (4095,70,12), t=25..35 random shots — **40/40 exact (positions AND values)**.
+- Bugs found+fixed en route: (1) Chien root test = (v == lam[0]) NOT v==0 (lam_0=1 term outside v); (2) off-by-one: test BEFORE step-multiply at each position; (3) omega = true convolution S(x)*Lam(x) mod x^nu; (4) Forney formula e = Omega(x)/Lam'(x) at x=alpha^{-pos} — CONFIRMED numerically (no X_j factor with this syndrome convention).
+- Cost measured/trial: mul=3007 (63T) + inv=89 (315T) = 217,320T forward + Chien zero-test 4095x11 CCX = 45k -> ~262k forward.
+- areeb full reversible circuit = 318,871T (~4,954 muls incl. uncompute). Our budget <309k.
+- Reversibility caveat: mul-heavy parts cost ~2x (compute+uncompute) unless paired/peephole -> naive ~5-7k mul-equiv vs areeb 4,954. Gap closers: deferred inversion (89 inv -> ~8 batched = -25kT), BM delta/update op reduction, omega via BM byproduct, CZ phase free.
+- Verdict: FEASIBLE but needs disciplined reversible engineering. Next: extend our_decoder_v2 cascade to full BM with deferred inversion, target <=4,900 mul-equiv reversible.
