@@ -386,3 +386,15 @@ Sandbox recovered; state restored from git (3e05d38). v86.zip reassembled (SHA25
 - v3 blueprint: (1) S-restore via INVERSE LINEAR transforms (free CX) — 92M finding proves the S-transform is GF(2)-linear (S68/S69 exact linear of syndrome bits); (2) all heavy algebra in work registers HMR'd after consumption (0 uncompute T); (3) Chien sweep = free constant-muls + ~11-22 CCX zero-test per position; (4) phase via CZ; (5) ixor_gf2_mul 63T accumulate muls + deferred inversion.
 - Forward-only budget ~294k T stands, now WITHOUT any 2x multiplier: delta 77k + update 35k + omega 77k + inv ~12k + sweep zero-tests 90k + forney ~4k.
 - Remaining hard part: the forward BM/EEA op structure (branchy m-shift). Options: areeb-clone (RE incomplete) or own both-branch design. HMR removes the cleanup half of the problem either way.
+
+## [Dec 19 15:55 UTC] HANDOFF — v3 = EEA-BASED DECODER (next session starts HERE)
+Verified this session: verifier rule score = R(eps_plus)*Q^2*T, eps_plus<1/16 (Clopper-Pearson, log2_delta=-12 => 0 failures = R~1.8 baseline, areeb same) => any failure-allowing width-capping NEVER pays (R penalty > T saved). Full-width decode mandatory.
+- ALGORITHM VERDICT: areeb = EEA-based (78k T main algebra ~= 1,240 mul-equiv = optimized EEA incl. FREE Omega as remainder byproduct; BM would need +77k omega conv). Reference decoder is EEA too (paper).
+- v3 BUILD PLAN (in order):
+  1. Extend attack/our_decoder_v2.py harness (Dec class, muls via ixor_gf2_mul 63T, HMR for scratch cleanup).
+  2. EEA core on (x^70, S(x)): maintain (r_prev, r_cur, u_prev, u_cur) poly register files; per division step: quotient leading-coef = r_prev_lead * inverse(r_cur_lead) (Itoh-Tsujii 315T, ~35-70 steps -> use ONE running normalization trick or deferred batch); row update r_next = r_prev ^ q*r_cur via ixor muls (~1,840 muls total), cofactor u_next = u_prev ^ q*u_cur (~1,840). Stop when deg(r_cur)<35 -> Lambda=u_cur, Omega=r_cur.
+  3. Validate at (31,6,5) then (63,10,6) vs classical_decoder.py ground truth (bm_count.py has exact Forney reference: e=Omega/Lambda' at x=alpha^-pos, CONVENTIONS PROVEN THERE).
+  4. Chien sweep as in areeb (free const-muls, ~12 CCX/position zero-test, HMR flag cleanup), Forney per root (batched inversion).
+  5. S-restore via inverse LINEAR transforms (92M finding: S-transform is GF(2)-linear) or partial reverse; junk bits via HMR.
+  6. Budget check (4095,70,12): EEA ~230k + sweep 49k + inv 20k + forney 10k = ~304k < 309k. Then submit via /workspace/s6e12/submit.py, judge at /workspace/quantum/judge.py.
+- ENV STATE: dqi.kmx rebuilt at /tmp/dqi.kmx (2.87GB); v86.zip SHA-verified at /workspace/quantum/delivery/v86.zip + /tmp; venv + kaggle token OK; PR #2/#3 track this branch.
