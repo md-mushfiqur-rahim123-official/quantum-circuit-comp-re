@@ -269,3 +269,31 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - Verifier quirks learned: score uses circuit.num_qubits (declared), T = mean fired toffoli
   over 102,400 shots, eps gate = 0 errors (deterministic circuits only), batch 256,
   seed = sha256(kmb bytes) (+salt) — circuit bytes change the TEST CASES.
+
+## [Dec 19 04:40] TARGET LOCKED: 34.00 gm. Decoder build started.
+- LOCK: gm 33.64319 -> 34.00 needs gm x1.0106; dqi is the only open task => our dqi circuit
+  must beat areeb's 900^2 x 318,871 by >= x1.0321 (Q or T or both).
+- PIPELINE VERIFIED END-TO-END on small instance: build_reference_circuit(31,6,5) ->
+  verify_submission_dqi.py --m 31 --n 6 --degree 5 => status PASS, 0 value/phase errors,
+  score 2.014e9 (Q=160, T=43,843). Our build->verify loop works; attack/dqi_calibrate.py
+  committed (calibration scales: (31,6,5)=160/43,843; (63,10,6)=229/93,623;
+  (127,14,7)=322/170,256; (4095,70,12)=1893/5,725,461).
+- PHASE APPLICATION IS FREE: for materialized e_j qubits, (-1)^popcount(e_j & M_j) = plain Z
+  gates on e_j bits where classical M bit = 1 (Z on |v> = (-1)^v). No CCZ needed when e is in
+  qubits. Areeb's 1.77M CZ + Z-if-b exist because he does NOT materialize e; he measures
+  pieces and re-applies phases onto surviving qubits.
+- ALGORITHM HYPOTHESIS (cost math): areeb T ~= 318,871. Berlekamp-Massey for n=70, l=35:
+  ~70 iterations x discrepancy Delta = sum_i C_i * S_{m-i} (36 var-var GF(2^12) multiplies
+  ~ 36x144 ANDs ~= 5,184) ~= 363k. MATCHES areeb's magnitude. EEA alternative (reference)
+  costs 5.7M. Hypothesis: areeb runs BM with C and B-copy living inside the 840 S qubits
+  (432+432=864 bits, +24 spilled to his 60 ancillas). TO CONFIRM by decompiling lines 82M+.
+- OUR DECODER ROADMAP (locked):
+  1. Tiny-instance own decoder (n=2,m=3,deg=2): single-error decode from scratch via
+     builder GF primitives (init_gf2_inverse_with_scaffold, gf2_imul, flip_if_equal,
+     init_and) + Z-mask phase + uncompute. PASS the verifier. [correctness foundation]
+  2. BM-based decoder at (31,6,5) then (127,14,7): C,B in S-registers, measured degrees =>
+     classical control. Compare T vs reference at each scale.
+  3. Scale to (4095,70,12); optimize discrepancies (incremental Delta update, shared
+     products), branch-prune; target T < 309k (=areeb x1.0321) and Q <= 900.
+- S6E12 side quest status: quota 5/5 used today (Dec 19), best 0.83913, gold NOT reached.
+  Watchdog alive, sleeping 10-min cycles.
