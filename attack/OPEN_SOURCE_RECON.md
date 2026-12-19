@@ -98,3 +98,22 @@ exit 4,305 | total 316,112. Q = 900 = 840 syndrome + 60 work.
   3. Split Thiele chain probe (brief 7) — low odds, big payoff if K-coefficient pairs exist.
   4. Convert scale factor — unpriced, cheap to price.
 - Do NOT build the EEA machine (v3 plan) — dead by Q² word penalty (§3).
+
+## Top-team identity recon (2026-12-19, LB snapshot)
+| LB | Team | Found as | Confidence |
+|---|---|---|---|
+| 1 | Entangled Team (36.81243) | not found publicly | — |
+| 2 | Z³C¹onverG¹ence (36.71392) | not found publicly | — |
+| 3 | Md Boktiar Mahbub Murad | Kaggle `mbmmurad`, GitHub `MBMMurad` (BUET → Iowa State; Bengali.AI 31st) | high |
+| 4 | VAGO Superposition | not found (name collisions only) | — |
+| 5 | Qitsune (36.07067) | GitHub user `Qitsune` exists, empty; no comp link | low |
+| 6 | Ali Shirvani (35.57255) | GitHub `alishir` (exact name; 5G-security researcher) | medium-high |
+| 7 | insane in the m-brane | not found | — |
+| 8 | makerY | not found (generic-name collisions) | — |
+| 9 | yunix_kyopro (35.20359) | GitHub `yunix-kyopro` (exact handle; AHC/ICFPC/kyopro veteran) | high |
+| 10 | ER=EPR | not found | — |
+| 11 | Yicheng Guang & Taiseiu | `yichengguang.com` (quantum researcher); Taiseiu unclear | medium |
+
+Notes: no public VQCC solution repos from any top-11 team so far; their working repos are
+private. johnlikescarrot/google-verifiable-quantum-circuit-compilation
+`analysis/SCORE_LEDGER.md` tracks the LB snapshot we cross-checked.
