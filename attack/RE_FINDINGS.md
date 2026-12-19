@@ -332,3 +332,12 @@ VERDICT: dqi = the 2.8% frontier; requires deep GF(2^12) decoder RE across 132M 
 - areeb full reversible circuit = 318,871T (~4,954 muls incl. uncompute). Our budget <309k.
 - Reversibility caveat: mul-heavy parts cost ~2x (compute+uncompute) unless paired/peephole -> naive ~5-7k mul-equiv vs areeb 4,954. Gap closers: deferred inversion (89 inv -> ~8 batched = -25kT), BM delta/update op reduction, omega via BM byproduct, CZ phase free.
 - Verdict: FEASIBLE but needs disciplined reversible engineering. Next: extend our_decoder_v2 cascade to full BM with deferred inversion, target <=4,900 mul-equiv reversible.
+
+## [Dec 19 07:00 UTC] ixor_gf2_mul DISCOVERY + honest reversible budget (~294k < 309k) — GREEN LIGHT
+- MACHINE-TESTED (/tmp/test_dirty_mul.py, d=5 AND d=12): `builder.ixor_gf2_mul(a,b,target=dst)` accumulates dst ^= a*b on a DIRTY target, bit-exact, NO del/temp needed. T=63 at d=12 (579 ops). (init_gf2_mul alone on dirty dst gives WRONG value — do not use; transient init+del = 2x63T wasteful.)
+- v2's mul_xor (init+cx+del) pays 2x; ixor pays 1x. Since carry-less mul = pure XOR-of-ANDs, accumulate-into-accumulator needs no uncompute.
+- Reversible budget (d=12, E[t]=31 measured from optimal_dqi_weights — t concentrated 27-35, no small-t shortcut):
+  delta loop 1225x63=77k | BM update 550x63=35k | omega 1225x63=77k | coef+deferred-inv ~12k | forney ~4k | Chien zero-test 4095x22=90k | total ~294k T < 309k budget (areeb 318,871).
+- Remaining risk: BM is branchy (data-dependent L-update) -> reversible needs both-branch + conditional logic; delta register final cleanup trivial. omega poly could also be replaced by Euclid byproduct if omega build overruns.
+- Test 2 in dirty_mul 'FAIL' is a test-expectation bug (A*B^B*A cancels = correct); not a defect.
+- NEXT: build our_decoder_v3 = full reversible BM (both-branch), ixor-based, deferred inversion; validate on (31,6,5) & (63,10,6) via verifier, then (4095,70,12) T-count projection.
