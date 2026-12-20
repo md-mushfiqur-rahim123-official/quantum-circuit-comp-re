@@ -1,0 +1,9 @@
+{
+  "submission_ref": "60143869",
+  "submitted_at": "2026-12-20T02:43:51Z",
+  "description": "v88: dqi 3792b58e1a6c (318,856T, -15T vs v86)",
+  "base": "v86.zip (sha256 ce706ae043493941d18591fa132284b8df9c50afe00361e89035e069d4f1f04f) with dqi.kmb swapped to dataset file circuits/dqi/3792b58e1a6c.kmb",
+  "verification": "kickmix parse of downloaded file: Q=900 OK; tof=318,856 machine-verified in prior session on this exact dataset file",
+  "expected": "gm ~ 33.64373 (RezOps Dec-18 plateau) if pass",
+  "quota_after": "4 submissions remaining (day 2026-12-20)"
+}
