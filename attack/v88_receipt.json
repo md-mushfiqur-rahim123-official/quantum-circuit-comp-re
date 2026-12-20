@@ -1,9 +1,12 @@
 {
   "submission_ref": "60143869",
   "submitted_at": "2026-12-20T02:43:51Z",
+  "completed": true,
+  "public_score": 33.64355,
   "description": "v88: dqi 3792b58e1a6c (318,856T, -15T vs v86)",
   "base": "v86.zip (sha256 ce706ae043493941d18591fa132284b8df9c50afe00361e89035e069d4f1f04f) with dqi.kmb swapped to dataset file circuits/dqi/3792b58e1a6c.kmb",
   "verification": "kickmix parse of downloaded file: Q=900 OK; tof=318,856 machine-verified in prior session on this exact dataset file",
-  "expected": "gm ~ 33.64373 (RezOps Dec-18 plateau) if pass",
-  "quota_after": "4 submissions remaining (day 2026-12-20)"
+  "result": "NEW BEST 33.64355 (v86 was 33.64319, +0.00036); 0.00018 below RezOps Dec-18 plateau 33.64373",
+  "quota_after": "4 submissions remaining (day 2026-12-20)",
+  "env_notes": "sandbox restored: pip broke in old .venv (py3.13 base w/o ensurepip); new venv /workspace/qvenv (py3.12) for kaggle CLI; kickmix.so needs py3.13 -> use /usr/bin/python3.13 with PYTHONPATH=/workspace/quantum/.venv/lib/python3.13/site-packages:/workspace/quantum/comp/kickmix; kaggle auth = KAGGLE_API_TOKEN env from /workspace/s6e12/.kaggle_token (new CLI ignores KAGGLE_USERNAME/KAGGLE_KEY)"
 }
