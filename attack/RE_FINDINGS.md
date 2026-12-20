@@ -398,3 +398,14 @@ Verified this session: verifier rule score = R(eps_plus)*Q^2*T, eps_plus<1/16 (C
   5. S-restore via inverse LINEAR transforms (92M finding: S-transform is GF(2)-linear) or partial reverse; junk bits via HMR.
   6. Budget check (4095,70,12): EEA ~230k + sweep 49k + inv 20k + forney 10k = ~304k < 309k. Then submit via /workspace/s6e12/submit.py, judge at /workspace/quantum/judge.py.
 - ENV STATE: dqi.kmx rebuilt at /tmp/dqi.kmx (2.87GB); v86.zip SHA-verified at /workspace/quantum/delivery/v86.zip + /tmp; venv + kaggle token OK; PR #2/#3 track this branch.
+
+## [Dec 20 03:30 UTC] v3 EEA reference decoder — 40/40 EXACT + measured cost table (machine-verified)
+- attack/eea_decoder.py: classical EEA on (x^n, S(x)), Sugiyama stop deg(r)<n/2, sigma=v normalized c0=1, omega=r byproduct.
+- Cross-validated vs classical_decoder.decode (Peterson): 40/40 exact at (31,6,5), (63,10,6), (127,14,7).
+- (4095,70,12): exact error-word recovery asserted at every t in 16..35 (seeded), full division needed (single-term quotient FAILS — first bug fixed; x^n poly-init bug fixed).
+- Verifier t-distribution CONFIRMED (optimal_dqi_weights(4095,35,12,2016)^2, max_errors=n//2=35): mean t=31.05, support 18..35, p05..p95 = 27..34. (Earlier 70-error scare was wrong input max_errors=70.)
+- MEASURED per-t forward cost (mul=63T ixor, inv=315T): t=16:155k, 20:194k, 25:242k, 30:291k, 35:339.5k.
+- EXPECTED T (weighted by real distribution) = 301,224 T (algebra only; inv ~20k included).
+- HONEST BUDGET: 301k algebra + sweep ~49k (Chien, areeb-style ~12 CCX/pos) + forney ~10k = ~360k > 309k target. OVER by ~16%.
+- Structural gap: areeb main algebra = 78k T ≈ 1,240 mul-equiv vs our EEA 4,780 muls (301k). He is ~3.9x leaner than textbook EEA. Candidate explanations: BM with narrow C-update (earlier BM forward measure: 262kT, still >78k), running-normalization (kills 20k inv), or a fundamentally different recurrence solver. THIS GAP IS THE OPEN RESEARCH PROBLEM for beating areeb at T.
+- NEXT: (a) port BM cost model to per-t table and weighted mean for apples-to-apples; (b) study areeb 85-95M stage ops to identify his solver; (c) running-normalization variant of EEA (0 inv) and truncated-u optimizations.
